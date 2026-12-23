@@ -1,9 +1,10 @@
-
+import os
 from fastapi import FastAPI, HTTPException
 from uuid import uuid4
 from urllib.parse import urlparse, parse_qs
 import re
 import logging
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.schemas import (
     VideoRequest,
@@ -27,7 +28,23 @@ from src.cache import cache_exists, save_cache, load_cache
 logger = logging.getLogger(__name__)
 
 app = FastAPI(title="YouTube RAG Chatbot")
+allowed_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173"
+]
 
+frontend_url = os.getenv("FRONTEND_URL")
+
+if frontend_url:
+    allowed_origins.append(frontend_url.rstrip("/"))
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 sessions = {}
 
 embeddings = load_embeddings()

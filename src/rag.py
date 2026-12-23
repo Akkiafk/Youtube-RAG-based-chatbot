@@ -27,9 +27,16 @@ def create_rag_chain(retriever, llm):
         docs = retriever.invoke(question)
 
         if not docs:
-            return "This information is not available in the video."
+            return (
+                "I could not find this information "
+                "in the retrieved transcript sections."
+            )
 
         context = format_docs(docs)
+
+        print("\n--- RETRIEVED CONTEXT ---")
+        print(context)
+        print("--- END OF CONTEXT ---\n")
 
         answer = generation_chain.invoke({
             "context": context,
